@@ -122,3 +122,31 @@ Reports are saved to `output/jobs_report_<timestamp>.json` and `output/jobs_repo
 ```powershell
 pytest
 ```
+
+---
+
+## WhatsApp Bot (Meta Cloud API + Google Cloud Run)
+
+You can run this project as a WhatsApp bot using `src/job_matcher/whatsapp.py`:
+
+### 1. Local Testing
+Set `WHATSAPP_VERIFY_TOKEN`, `WHATSAPP_ACCESS_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID` (and optionally `WHATSAPP_ALLOWED_NUMBERS`) in `.env`, then start the server:
+```powershell
+uvicorn job_matcher.whatsapp:app --host 0.0.0.0 --port 8080
+```
+Expose port `8080` with `ngrok` or `cloudflared` and point your Meta App's **Webhook Callback URL** to `https://<your-url>/webhook`.
+
+### 2. Deploy to Google Cloud Run
+```powershell
+gcloud run deploy job-search-whatsapp `
+  --source . `
+  --region asia-south1 `
+  --allow-unauthenticated `
+  --set-env-vars "GOOGLE_GENAI_USE_ENTERPRISE=true,GOOGLE_CLOUD_PROJECT=your-gcp-project-id,WHATSAPP_VERIFY_TOKEN=...,WHATSAPP_ACCESS_TOKEN=...,WHATSAPP_PHONE_NUMBER_ID=...,WHATSAPP_ALLOWED_NUMBERS=919548082392"
+```
+
+### Bot Commands
+- Send any natural-language prompt (e.g. `"SDE-2 Java/Python roles in Bengaluru, 25-35 LPA, check Razorpay and Flipkart"`) to dynamically build your profile and search.
+- Send `run` to search using your saved `config/profile.yaml` and `config/companies.yaml`.
+- Send `run Razorpay, Swiggy` to search specific saved companies.
+- Send `help` for usage instructions.
