@@ -1,0 +1,64 @@
+# Copy this file to `config/profile.yaml` (or pass `--profile path/to/your_profile.yaml`)
+# Alternatively, skip YAML completely by running:
+#   python agent.py --from-prompt "Your role, experience, skills, salary, and target companies..."
+
+target_roles:
+  - "Software Engineer 2 (SDE-2)"
+  - "Senior Backend Engineer"
+  - "Full-Stack Software Engineer"
+
+experience_years: 3.5
+
+preferred_locations:
+  - "Bengaluru"
+  - "Remote"
+
+# Options: remote_only | hybrid | onsite | flexible
+remote_preference: "flexible"
+
+salary:
+  minimum: 2500000
+  target: 3500000
+  currency: "INR"
+  period: "annual"
+  compensation_notes: "Total annual compensation (base + bonus/equity)."
+
+skills:
+  - "Java"
+  - "Spring Boot"
+  - "Python"
+  - "TypeScript"
+  - "SQL"
+  - "Kubernetes / Cloud (GCP or AWS)"
+
+nice_to_have:
+  - "AI Agents / LLM Pipelines"
+  - "Observability (Prometheus, Grafana)"
+
+dealbreakers:
+  - "Mandatory relocation outside preferred locations with no hybrid/remote flexibility"
+  - "Pure manual QA or non-engineering support roles"
+  - "Compensation below minimum expectation"
+
+max_jobs_per_company: 5
+
+prompt_template: |
+  Fetch the latest open jobs from this company's job portal for a candidate with
+  <X> years of experience (currently <Current Role> at <Current Company>).
+  If the portal loads jobs dynamically or via an ATS (Greenhouse, Lever, Ashby, Workday,
+  SmartRecruiters, etc.), also use web search to locate active postings and compensation info.
+
+  Evaluate each role against my key achievements and stack:
+  - <Achievement 1: e.g. AI / ML / Backend system built, scale & measurable impact>
+  - <Achievement 2: e.g. High-scale distributed systems / database performance improvements>
+  - <Achievement 3: e.g. Full-stack / frontend ownership & testing/reliability metrics>
+  - <Core Tech Stack: languages, frameworks, cloud, CI/CD, observability>
+
+  For each matching role:
+  1. Verify it is currently open in my preferred locations, posted within the last 7 days
+     (not older than 1 week — skip roles older than 7 days), and appropriate for my experience level.
+  2. Extract any listed salary/CTC range (or note typical market range clearly labeled as an estimate
+     if unlisted) and compare it against my compensation expectations.
+  3. Check location/hybrid fit and dealbreakers.
+  4. Give an honest overall rating from 1.0 to 10.0 with concrete strengths tied to my background,
+     specific skill gaps, and the direct job URL.

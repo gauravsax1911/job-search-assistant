@@ -66,10 +66,18 @@ pip install -e ".[dev]"
 
 > **Note on `google_search` fallback:** If you only have a Google AI Studio `GEMINI_API_KEY` and haven't set up a GCP project yet, you can temporarily set `GOOGLE_GENAI_USE_ENTERPRISE=false`, `GEMINI_SEARCH_TOOL=google_search`, and `GEMINI_API_KEY=...` in `.env`. Switching back to `enterprise_web_search` only requires updating `.env`.
 
-### 3. Customize Your Companies & Profile
+### 3. Customize Your Companies & Profile (or Use a Dynamic Prompt)
 
-- Edit `config/companies.yaml` with the companies and job portal URLs you want to track.
-- Edit `config/profile.yaml` with your target roles, salary expectations, skills, dealbreakers, and `prompt_template`.
+- **Option A — Zero-YAML dynamic prompt (easiest for new users):**
+  Pass a single natural-language prompt and Gemini will dynamically populate your profile and target companies:
+  ```powershell
+  python agent.py --from-prompt "Senior Python/FastAPI backend engineer with 4 yrs exp in Bengaluru, 30-40 LPA INR, check Razorpay and Swiggy"
+  # Or read from a file (e.g. a pasted resume + preferences):
+  python agent.py --from-prompt-file .\my_resume_prompt.txt
+  ```
+- **Option B — YAML configuration:**
+  - Copy `config/profile.example.yaml` to `config/profile.yaml` (or pass `--profile path/to/your_profile.yaml`) and fill in your target roles, salary expectations, skills, dealbreakers, and `prompt_template`.
+  - Edit `config/companies.yaml` with the companies and job portal URLs you want to track.
 
 ---
 
