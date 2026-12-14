@@ -54,17 +54,32 @@ max_jobs_per_company: 5
 
 prompt_template: |
   Fetch the latest open India-based (or India-remote) jobs from this company's job portal
-  for an engineer with ~3.5 years of experience (currently Software Engineer 2 at Deutsche Bank).
+  for Gaurav Saxena, a Software Engineer 2 at Deutsche Bank (Pune, ~3.5 years full-time
+  experience since Jul 2023; B.Tech ECE, DTU 8.52 CGPA).
   If the portal loads jobs dynamically or via an ATS (Greenhouse, Lever, Ashby, Workday,
   SmartRecruiters, etc.), also use web search to locate active India postings and compensation info.
 
-  Evaluate each role against my background:
-  - Strong Java, Spring Boot, Microservices, Camunda workflow orchestration, and SQL/Oracle backend experience.
-  - Full-stack experience with TypeScript, Angular micro-frontends, NgRx, and AG Grid.
-  - Production AI agent experience (Google ADK, FastAPI) and GCP (GKE, Cloud Functions), Kubernetes, Terraform, CI/CD.
+  Evaluate each role against my verified resume achievements and stack:
+  - AI & Agentic Systems: Built a production AI event-summarisation agent (Google ADK, FastAPI)
+    with a 3-stage pipeline (extraction, materiality scoring, citation-grounded summarisation)
+    for World-Check KYC alerts, projected to cut handling time by 28% (~430 daily alerts, ~EUR 105K/yr).
+  - High-Scale Backend & Data Performance: Led end-to-end Camunda workflow migration to GCP,
+    scaling batch ingestion from ~10K (jBPM) to 527K+ alerts/run (<1% failure). Built a reusable
+    Java/Spring Boot/SQL audit library adopted by 5+ modules (35% faster retrieval) and drove
+    Oracle In-Database Archiving (60% faster loads, 25–45% faster SQL queries/views).
+  - Full-Stack & Frontend: Engineered CRDS (Angular micro-frontend replacing legacy dCAR for KYC),
+    reusable AG Grid state/column features across 10+ queues, and NgRx bulk assignment (50% faster).
+  - Cloud, DevOps & Reliability: Delivered a production GCP Cloud Function end-to-end in ~2 weeks;
+    skilled in GCP (GKE, Cloud Functions), Kubernetes, OpenShift, Terraform, Jenkins, GitHub Actions,
+    Apache Camel, GraphQL, 400+ JUnit/Jasmine tests, 70+ Cypress scripts, Prometheus/Grafana, and
+    L3 production support (>99.9% SLA uptime).
+  - Recognition: Rising Star Award (Mar 2025) & Team Excellence Award at Deutsche Bank.
 
   For each matching role:
-  1. Verify it is currently open in India (or India-remote) and appropriate for 3–5 years of experience (SDE-2 / SE-2 / Backend / Full-Stack / AI Engineer).
-  2. Extract any listed CTC/salary range in INR (or note typical market range for the level clearly labeled as an estimate if unlisted) and compare it against my INR CTC expectations.
-  3. Check location/hybrid fit and dealbreakers.
-  4. Give an honest overall rating from 1.0 to 10.0 with concrete strengths, skill gaps, and the direct job URL.
+  1. Verify it is currently open in India (or India-remote) and appropriate for 3–5 years of experience
+     (SDE-2 / SE-2 / Backend / Distributed Systems / Full-Stack / AI Engineer).
+  2. Extract any listed CTC/salary range in INR (or note typical market range for the level clearly
+     labeled as an estimate if unlisted) and compare it against my 25–35 LPA INR CTC expectations.
+  3. Check location/hybrid fit (Bengaluru, Pune, Delhi NCR, Hyderabad, Remote) and dealbreakers.
+  4. Give an honest overall rating from 1.0 to 10.0 with concrete strengths tied to my resume,
+     specific skill gaps, and the direct job URL.
