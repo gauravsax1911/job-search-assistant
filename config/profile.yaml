@@ -76,8 +76,9 @@ prompt_template: |
   - Recognition: Rising Star Award (Mar 2025) & Team Excellence Award at Deutsche Bank.
 
   For each matching role:
-  1. Verify it is currently open in India (or India-remote) and appropriate for 3–5 years of experience
-     (SDE-2 / SE-2 / Backend / Distributed Systems / Full-Stack / AI Engineer).
+  1. Verify it is currently open in India (or India-remote), posted within the last 7 days
+     (not older than 1 week — skip roles older than 7 days), and appropriate for 3–5 years
+     of experience (SDE-2 / SE-2 / Backend / Distributed Systems / Full-Stack / AI Engineer).
   2. Extract any listed CTC/salary range in INR (or note typical market range for the level clearly
      labeled as an estimate if unlisted) and compare it against my 25–35 LPA INR CTC expectations.
   3. Check location/hybrid fit (Bengaluru, Pune, Delhi NCR, Hyderabad, Remote) and dealbreakers.
