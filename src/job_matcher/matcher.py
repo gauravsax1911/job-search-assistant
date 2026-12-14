@@ -8,6 +8,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
 from typing import Optional
 
+import httpx
 from google import genai
 from google.genai import errors, types
 
@@ -26,8 +27,12 @@ from job_matcher.models import (
 SYSTEM_INSTRUCTION = (
     "You are an expert technical career advisor and job market analyst. "
     "Use the URL Context tool to inspect the provided company job portal URL directly, "
-    "and use the Web Search tool to find the latest open roles, direct job URLs, and "
-    "salary/compensation ranges for those roles. Never fabricate job postings or URLs. "
+    "and use the Web Search tool to find the latest open roles, direct individual job posting URLs "
+    "(including the specific job ID or slug on the company site or ATS like Greenhouse, Lever, "
+    "SmartRecruiters, Workday, Ashby, etc.), and salary/compensation ranges. "
+    "Never fabricate job postings or URLs. Never put a generic careers homepage (like /careers or /jobs/) "
+    "or a vertexaisearch redirect URL in job_url—if you cannot find the exact posting URL with a job ID/slug, "
+    "leave job_url as an empty string. "
     "If a salary is not explicitly listed on a posting, mark listed_salary clearly as "
     "'Not listed' (or provide a clearly labeled market estimate) and set salary_match='unknown'. "
     "Be realistic and strict when scoring overall_rating from 1 to 10."
@@ -105,9 +110,10 @@ def build_company_prompt(
             "",
             "Instructions:",
             f"1. Inspect {company.portal_url} with the URL Context tool.",
-            f"2. Use Web Search to discover the latest postings at {company.name} (and salary disclosures if not on the index page).",
+            f"2. Use Web Search (e.g. searching '{company.name} <role> careers' or ATS boards like Greenhouse, Lever, SmartRecruiters, Workday, Ashby) to find the exact individual job posting URLs with job IDs/slugs.",
             f"3. Select up to {profile.max_jobs_per_company} of the most relevant, currently open roles.",
-            "4. Evaluate each role against salary expectations, skills, location/remote fit, and dealbreakers, assigning overall_rating (1-10).",
+            "4. Put ONLY the direct individual job posting URL (never the generic careers index page) in job_url; leave job_url empty if no direct posting URL is found.",
+            "5. Evaluate each role against salary expectations, skills, location/remote fit, and dealbreakers, assigning overall_rating (1-10).",
         ]
     )
     return "\n".join(sections)
@@ -204,6 +210,32 @@ def _strip_json_fences(text: str) -> str:
     return stripped.strip()
 
 
+def _resolve_grounding_redirect(url: str) -> str:
+    """Unwrap Vertex AI grounding redirect URLs to their final destination URL."""
+    cleaned = url.strip()
+    if not cleaned.startswith("https://vertexaisearch.cloud.google.com/grounding-api-redirect/"):
+        return cleaned
+    try:
+        with httpx.Client(follow_redirects=True, timeout=3.0) as http:
+            resp = http.head(cleaned)
+            return str(resp.url)
+    except Exception:  # noqa: BLE001
+        return cleaned
+
+
+def _clean_job_urls(result: CompanySearchResult, portal_url: str) -> None:
+    """Resolve grounding redirects and clear generic careers-index URLs."""
+    normalized_portal = portal_url.rstrip("/").lower()
+    for job in result.jobs:
+        if not job.job_url:
+            continue
+        resolved = _resolve_grounding_redirect(job.job_url)
+        if resolved.rstrip("/").lower() == normalized_portal:
+            job.job_url = ""
+        else:
+            job.job_url = resolved
+
+
 def evaluate_company(
     client: genai.Client,
     settings: AppSettings,
@@ -224,6 +256,7 @@ def evaluate_company(
         )
         retrieved_urls, search_queries, sources = extract_grounding_info(response)
         result = parse_evaluation_response(response, company)
+        _clean_job_urls(result, str(company.portal_url))
         return CompanyRunReport(
             company=company.name,
             portal_url=str(company.portal_url),

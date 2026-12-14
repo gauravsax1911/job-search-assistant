@@ -234,3 +234,34 @@ def test_run_job_search_aggregates_multiple_companies() -> None:
     full_report = run_job_search(mock_client, settings, profile, companies, max_workers=2)
     sorted_jobs = full_report.all_jobs_sorted()
     assert [j.company for j in sorted_jobs] == ["Second", "First"]
+
+
+def test_clean_job_urls_strips_generic_portal_and_resolves_redirect(monkeypatch) -> None:
+    from job_matcher.matcher import _clean_job_urls
+
+    result = CompanySearchResult(
+        company="Flipkart",
+        portal_url="https://www.flipkartcareers.com/",
+        jobs_found_count=2,
+        jobs=[
+            JobEvaluation(
+                title="Generic URL Role",
+                company="Flipkart",
+                job_url="https://www.flipkartcareers.com",
+                overall_rating=8.0,
+            ),
+            JobEvaluation(
+                title="Direct Role",
+                company="Flipkart",
+                job_url="https://vertexaisearch.cloud.google.com/grounding-api-redirect/abc",
+                overall_rating=9.0,
+            ),
+        ],
+    )
+    monkeypatch.setattr(
+        "job_matcher.matcher._resolve_grounding_redirect",
+        lambda u: "https://boards.greenhouse.io/flipkart/jobs/12345" if "vertexaisearch" in u else u,
+    )
+    _clean_job_urls(result, "https://www.flipkartcareers.com/")
+    assert result.jobs[0].job_url == ""
+    assert result.jobs[1].job_url == "https://boards.greenhouse.io/flipkart/jobs/12345"
