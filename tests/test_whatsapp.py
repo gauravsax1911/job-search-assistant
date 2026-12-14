@@ -184,3 +184,37 @@ def test_handle_user_message_dynamic_prompt() -> None:
         )
 
     assert mock_http.post.call_count == 2
+
+
+def test_twilio_webhook_and_sender() -> None:
+    settings = WhatsAppSettings(
+        allowed_numbers={"919548082392"},
+        twilio_account_sid="AC123",
+        twilio_auth_token="secret",
+        twilio_whatsapp_from="whatsapp:+17372508034",
+    )
+    client = TestClient(create_app(settings))
+
+    with patch("job_matcher.whatsapp.handle_user_message") as mock_handler:
+        resp = client.post(
+            "/twilio-webhook",
+            data={
+                "From": "whatsapp:+919548082392",
+                "To": "whatsapp:+17372508034",
+                "Body": "help",
+            },
+        )
+        assert resp.status_code == 200
+        assert resp.text == "<Response></Response>"
+        mock_handler.assert_called_once()
+
+    from job_matcher.whatsapp import send_twilio_whatsapp_message
+
+    mock_http = MagicMock()
+    send_twilio_whatsapp_message(
+        to="whatsapp:+919548082392",
+        text="Hello from Twilio!",
+        settings=settings,
+        http_client=mock_http,
+    )
+    mock_http.post.assert_called_once()

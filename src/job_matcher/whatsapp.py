@@ -5,7 +5,8 @@ from __future__ import annotations
 import logging
 import os
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any, Callable, Optional
+from urllib.parse import parse_qs
 
 import httpx
 from dotenv import load_dotenv
@@ -36,6 +37,9 @@ class WhatsAppSettings(BaseModel):
     graph_api_version: str = Field(default="v21.0")
     allowed_numbers: set[str] = Field(default_factory=set)
     min_rating: float = Field(default=6.0, ge=0.0, le=10.0)
+    twilio_account_sid: str = Field(default="")
+    twilio_auth_token: str = Field(default="")
+    twilio_whatsapp_from: str = Field(default="whatsapp:+17372508034")
     profile_path: Path = Field(default=Path("config/profile.yaml"))
     companies_path: Path = Field(default=Path("config/companies.yaml"))
     env_file: Path = Field(default=Path(".env"))
@@ -60,6 +64,10 @@ def load_whatsapp_settings(env_file: Optional[Path] = Path(".env")) -> WhatsAppS
         graph_api_version=os.getenv("WHATSAPP_GRAPH_API_VERSION", "v21.0").strip() or "v21.0",
         allowed_numbers=allowed,
         min_rating=float(os.getenv("WHATSAPP_MIN_RATING", "6.0")),
+        twilio_account_sid=os.getenv("TWILIO_ACCOUNT_SID", "").strip(),
+        twilio_auth_token=os.getenv("TWILIO_AUTH_TOKEN", "").strip(),
+        twilio_whatsapp_from=os.getenv("TWILIO_WHATSAPP_FROM", "whatsapp:+17372508034").strip()
+        or "whatsapp:+17372508034",
         env_file=env_file or Path(".env"),
     )
 
@@ -182,6 +190,47 @@ def send_whatsapp_message(
             _post_all(client)
 
 
+def send_twilio_whatsapp_message(
+    to: str,
+    text: str,
+    settings: WhatsAppSettings,
+    from_number: Optional[str] = None,
+    http_client: Optional[httpx.Client] = None,
+) -> None:
+    """Send a text message (chunked if needed) via Twilio Programmable Messaging API."""
+    if not settings.twilio_account_sid or not settings.twilio_auth_token:
+        raise ValueError("TWILIO_ACCOUNT_SID and TWILIO_AUTH_TOKEN must be configured.")
+
+    sender_from = from_number or settings.twilio_whatsapp_from
+    if not sender_from.startswith("whatsapp:"):
+        sender_from = f"whatsapp:{sender_from}"
+    recipient = to if to.startswith("whatsapp:") else f"whatsapp:{to}"
+
+    url = (
+        f"https://api.twilio.com/2010-04-01/Accounts/"
+        f"{settings.twilio_account_sid}/Messages.json"
+    )
+    chunks = chunk_whatsapp_message(text, max_length=1500)
+    if not chunks:
+        return
+
+    def _post_all(client: httpx.Client) -> None:
+        for chunk in chunks:
+            resp = client.post(
+                url,
+                auth=(settings.twilio_account_sid, settings.twilio_auth_token),
+                data={"From": sender_from, "To": recipient, "Body": chunk},
+                timeout=30.0,
+            )
+            resp.raise_for_status()
+
+    if http_client is not None:
+        _post_all(http_client)
+    else:
+        with httpx.Client() as client:
+            _post_all(client)
+
+
 def extract_incoming_text_messages(payload: dict[str, Any]) -> list[tuple[str, str]]:
     """Extract (sender_wa_id, text_body) pairs from a Meta Cloud API webhook payload."""
     extracted: list[tuple[str, str]] = []
@@ -203,21 +252,23 @@ def handle_user_message(
     text: str,
     settings: WhatsAppSettings,
     http_client: Optional[httpx.Client] = None,
+    reply_fn: Optional[Callable[[str], None]] = None,
 ) -> None:
     """Process a WhatsApp command or dynamic job-search prompt and reply to the sender."""
     cleaned = text.strip()
     lower = cleaned.lower()
 
+    def _reply(message: str) -> None:
+        if reply_fn is not None:
+            reply_fn(message)
+        else:
+            send_whatsapp_message(sender, message, settings, http_client=http_client)
+
     if lower in {"help", "/help", "hi", "hello", "start", "/start"}:
-        send_whatsapp_message(sender, HELP_TEXT, settings, http_client=http_client)
+        _reply(HELP_TEXT)
         return
 
-    send_whatsapp_message(
-        sender,
-        "Searching job portals for you... This usually takes 15-30 seconds.",
-        settings,
-        http_client=http_client,
-    )
+    _reply("Searching job portals for you... This usually takes 15-30 seconds.")
 
     try:
         if lower == "run" or lower.startswith("run "):
@@ -239,25 +290,15 @@ def handle_user_message(
                 companies = load_companies(settings.companies_path)
 
         if not companies:
-            send_whatsapp_message(
-                sender,
-                "No enabled companies matched your request.",
-                settings,
-                http_client=http_client,
-            )
+            _reply("No enabled companies matched your request.")
             return
 
         report = agent.run(companies=companies)
         reply = format_report_for_whatsapp(report, min_rating=settings.min_rating)
-        send_whatsapp_message(sender, reply, settings, http_client=http_client)
+        _reply(reply)
     except Exception as exc:  # noqa: BLE001
         logger.exception("Failed handling WhatsApp job search for %s", sender)
-        send_whatsapp_message(
-            sender,
-            f"Sorry, something went wrong while searching: {exc}",
-            settings,
-            http_client=http_client,
-        )
+        _reply(f"Sorry, something went wrong while searching: {exc}")
 
 
 def create_app(settings: Optional[WhatsAppSettings] = None) -> FastAPI:
@@ -296,6 +337,41 @@ def create_app(settings: Optional[WhatsAppSettings] = None) -> FastAPI:
                     continue
             background_tasks.add_task(handle_user_message, sender, body, resolved_settings)
         return {"status": "accepted"}
+
+    @fastapi_app.post("/twilio-webhook")
+    async def receive_twilio_webhook(
+        request: Request,
+        background_tasks: BackgroundTasks,
+    ) -> Response:
+        raw_body = (await request.body()).decode("utf-8")
+        form = parse_qs(raw_body)
+        sender = (form.get("From") or [""])[0].strip()
+        to_number = (form.get("To") or [""])[0].strip()
+        body = (form.get("Body") or [""])[0].strip()
+
+        if sender and body:
+            if resolved_settings.allowed_numbers:
+                if _normalize_phone(sender) not in resolved_settings.allowed_numbers:
+                    logger.warning("Ignored Twilio message from unauthorized number: %s", sender)
+                    return Response(content="<Response></Response>", media_type="application/xml")
+
+            def _twilio_reply(msg: str) -> None:
+                send_twilio_whatsapp_message(
+                    to=sender,
+                    text=msg,
+                    settings=resolved_settings,
+                    from_number=to_number or None,
+                )
+
+            background_tasks.add_task(
+                handle_user_message,
+                sender,
+                body,
+                resolved_settings,
+                reply_fn=_twilio_reply,
+            )
+
+        return Response(content="<Response></Response>", media_type="application/xml")
 
     return fastapi_app
 
