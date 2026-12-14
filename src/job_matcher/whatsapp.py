@@ -16,6 +16,7 @@ from pydantic import BaseModel, Field
 from job_matcher.agent import JobSearchAgent
 from job_matcher.config import filter_companies, load_companies
 from job_matcher.models import FullRunReport
+from job_matcher.web import build_web_router
 
 logger = logging.getLogger(__name__)
 
@@ -304,7 +305,14 @@ def handle_user_message(
 def create_app(settings: Optional[WhatsAppSettings] = None) -> FastAPI:
     """Create the FastAPI application for the Meta WhatsApp Cloud API webhook."""
     resolved_settings = settings or load_whatsapp_settings()
-    fastapi_app = FastAPI(title="Job Search Assistant WhatsApp Bot", version="0.1.0")
+    fastapi_app = FastAPI(title="Job Search Assistant", version="0.1.0")
+    fastapi_app.include_router(
+        build_web_router(
+            profile_path=resolved_settings.profile_path,
+            companies_path=resolved_settings.companies_path,
+            env_file=resolved_settings.env_file,
+        )
+    )
 
     @fastapi_app.get("/health")
     def health() -> dict[str, str]:
