@@ -1,0 +1,70 @@
+target_roles:
+  - "Software Engineer 2 (SDE-2)"
+  - "Senior Backend Engineer (Java / Spring Boot)"
+  - "Backend / Distributed Systems Engineer"
+  - "Full-Stack Software Engineer (Java + Angular / TypeScript)"
+  - "AI Engineer / Agentic Systems Engineer (Google ADK / FastAPI)"
+
+experience_years: 3.5
+
+preferred_locations:
+  - "Bengaluru"
+  - "Pune"
+  - "Delhi NCR (Gurugram / Noida)"
+  - "Hyderabad"
+  - "Remote"
+
+# Options: remote_only | hybrid | onsite | flexible
+remote_preference: "flexible"
+
+salary:
+  # Update minimum/target CTC in INR (e.g. 2500000 = 25 LPA, 3500000 = 35 LPA)
+  minimum: 2500000
+  target: 3500000
+  currency: "INR"
+  period: "annual"
+  compensation_notes: "Total annual CTC in INR (base + bonus/RSUs); currently Software Engineer 2 at Deutsche Bank (Pune) with 3.5 years full-time experience since Jul 2023."
+
+skills:
+  - "Java"
+  - "Spring Boot"
+  - "TypeScript"
+  - "Angular (Micro-frontends, NgRx, AG Grid)"
+  - "Python (FastAPI, Google ADK)"
+  - "SQL & Oracle Database Performance / Archiving"
+  - "REST APIs & GraphQL"
+  - "Microservices & Apache Camel"
+  - "Camunda / Workflow Orchestration"
+  - "GCP (GKE, Cloud Functions)"
+  - "Kubernetes & OpenShift"
+  - "Terraform, Jenkins & GitHub Actions"
+
+nice_to_have:
+  - "AI Agents / LLM Citation & Summarization Pipelines"
+  - "Fintech / Payments / KYC & Compliance Systems"
+  - "Prometheus & Grafana Observability"
+  - "JUnit, Jasmine & Cypress Testing"
+
+dealbreakers:
+  - "Mandatory relocation outside preferred Indian hubs with no hybrid/remote flexibility"
+  - "Pure manual QA or non-engineering support roles"
+  - "Compensation below minimum INR CTC expectation"
+
+max_jobs_per_company: 5
+
+prompt_template: |
+  Fetch the latest open India-based (or India-remote) jobs from this company's job portal
+  for an engineer with ~3.5 years of experience (currently Software Engineer 2 at Deutsche Bank).
+  If the portal loads jobs dynamically or via an ATS (Greenhouse, Lever, Ashby, Workday,
+  SmartRecruiters, etc.), also use web search to locate active India postings and compensation info.
+
+  Evaluate each role against my background:
+  - Strong Java, Spring Boot, Microservices, Camunda workflow orchestration, and SQL/Oracle backend experience.
+  - Full-stack experience with TypeScript, Angular micro-frontends, NgRx, and AG Grid.
+  - Production AI agent experience (Google ADK, FastAPI) and GCP (GKE, Cloud Functions), Kubernetes, Terraform, CI/CD.
+
+  For each matching role:
+  1. Verify it is currently open in India (or India-remote) and appropriate for 3–5 years of experience (SDE-2 / SE-2 / Backend / Full-Stack / AI Engineer).
+  2. Extract any listed CTC/salary range in INR (or note typical market range for the level clearly labeled as an estimate if unlisted) and compare it against my INR CTC expectations.
+  3. Check location/hybrid fit and dealbreakers.
+  4. Give an honest overall rating from 1.0 to 10.0 with concrete strengths, skill gaps, and the direct job URL.

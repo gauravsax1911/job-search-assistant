@@ -1,0 +1,53 @@
+# Target Indian companies and their official careers / job portal URLs.
+# Set enabled: false to temporarily skip a company without removing it.
+
+companies:
+  - name: "Razorpay"
+    portal_url: "https://razorpay.com/jobs/"
+    enabled: true
+    notes: "Bengaluru / India — payments, fintech platform, backend & AI engineering."
+
+  - name: "Flipkart"
+    portal_url: "https://www.flipkartcareers.com/"
+    enabled: true
+    notes: "Bengaluru / India — e-commerce scale, distributed systems, data/ML."
+
+  - name: "Swiggy"
+    portal_url: "https://careers.swiggy.in/"
+    enabled: true
+    notes: "Bengaluru / India — consumer tech, logistics, backend & platform roles."
+
+  - name: "Zerodha"
+    portal_url: "https://careers.zerodha.com/"
+    enabled: true
+    notes: "Bengaluru / India — fintech, trading infra, Python/Go/systems roles."
+
+  - name: "PhonePe"
+    portal_url: "https://www.phonepe.com/careers/"
+    enabled: true
+    notes: "Bengaluru / Pune / India — high-scale fintech & platform engineering."
+
+  - name: "CRED"
+    portal_url: "https://careers.cred.club/"
+    enabled: true
+    notes: "Bengaluru / India — fintech & consumer product engineering."
+
+  - name: "Groww"
+    portal_url: "https://groww.in/careers"
+    enabled: true
+    notes: "Bengaluru / India — wealth-tech, backend & full-stack engineering."
+
+  - name: "Meesho"
+    portal_url: "https://www.meesho.io/careers"
+    enabled: true
+    notes: "Bengaluru / Remote-friendly — e-commerce & ML platform engineering."
+
+  - name: "Freshworks"
+    portal_url: "https://www.freshworks.com/company/careers/"
+    enabled: true
+    notes: "Chennai / Bengaluru / Hyderabad — enterprise SaaS & AI engineering."
+
+  - name: "Postman"
+    portal_url: "https://www.postman.com/company/careers/"
+    enabled: true
+    notes: "Bengaluru / Remote — API platform & developer tools."
