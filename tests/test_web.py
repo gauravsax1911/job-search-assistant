@@ -73,5 +73,12 @@ def test_web_api_search_returns_markdown() -> None:
     assert resp.status_code == 200
     data = resp.json()
     assert data["jobs_count"] == 1
+    assert len(data["jobs"]) == 1
+    assert data["jobs"][0]["title"] == "SDE-2 Backend"
     assert "# Job Search Evaluation Report" in data["markdown"]
     assert "SDE-2 Backend" in data["markdown"]
+    a2ui = data["a2ui"]
+    assert len(a2ui) == 3
+    assert "surfaceUpdate" in a2ui[0]
+    assert "dataModelUpdate" in a2ui[1]
+    assert a2ui[2] == {"beginRendering": {"surfaceId": "job-results", "root": "root-col"}}
