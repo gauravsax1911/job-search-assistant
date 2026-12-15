@@ -51,3 +51,53 @@ companies:
     portal_url: "https://www.postman.com/company/careers/"
     enabled: true
     notes: "Bengaluru / Remote — API platform & developer tools."
+
+  - name: "JPMorgan Chase"
+    portal_url: "https://careers.jpmorgan.com/"
+    enabled: true
+    notes: "Bengaluru / Mumbai / Hyderabad — global banking & fintech engineering."
+
+  - name: "Google"
+    portal_url: "https://www.google.com/about/careers/applications/"
+    enabled: true
+    notes: "Bengaluru / Hyderabad / Pune / Gurugram — SWE, Cloud, & AI engineering."
+
+  - name: "Amazon"
+    portal_url: "https://www.amazon.jobs/"
+    enabled: true
+    notes: "Bengaluru / Hyderabad / Chennai / Pune — SDE-2, distributed systems & AWS."
+
+  - name: "Meta"
+    portal_url: "https://www.metacareers.com/"
+    enabled: true
+    notes: "Bengaluru / Hyderabad / Remote — software & AI systems engineering."
+
+  - name: "Stripe"
+    portal_url: "https://stripe.com/jobs/search"
+    enabled: true
+    notes: "Bengaluru / Remote — payments infrastructure, backend & APIs."
+
+  - name: "Atlassian"
+    portal_url: "https://www.atlassian.com/company/careers/all-jobs"
+    enabled: true
+    notes: "Bengaluru / Remote — Java, cloud platform, & developer tools."
+
+  - name: "Citibank"
+    portal_url: "https://jobs.citi.com/"
+    enabled: true
+    notes: "Pune / Bengaluru / Chennai / Mumbai — enterprise banking & Java platforms."
+
+  - name: "Goldman Sachs"
+    portal_url: "https://www.goldmansachs.com/careers"
+    enabled: true
+    notes: "Bengaluru / Hyderabad — global markets, fintech, & platform engineering."
+
+  - name: "Barclays"
+    portal_url: "https://search.jobs.barclays/"
+    enabled: true
+    notes: "Pune / Chennai / Noida — investment banking tech, Java & cloud."
+
+  - name: "Rippling"
+    portal_url: "https://www.rippling.com/careers"
+    enabled: true
+    notes: "Bengaluru — high-growth SaaS, backend & full-stack engineering."

@@ -32,7 +32,7 @@ def test_load_sample_configs() -> None:
     assert profile.salary.minimum == 2500000
     assert profile.salary.target == 3500000
     assert profile.salary.currency == "INR"
-    assert len(companies) == 10
+    assert len(companies) == 20
     assert companies[0].name == "Razorpay"
 
 
