@@ -223,17 +223,40 @@ def _resolve_grounding_redirect(url: str) -> str:
         return cleaned
 
 
-def _clean_job_urls(result: CompanySearchResult, portal_url: str) -> None:
-    """Resolve grounding redirects and clear generic careers-index URLs."""
+def _clean_job_urls(
+    result: CompanySearchResult,
+    portal_url: str,
+    grounding_sources: Optional[list[WebSourceInfo]] = None,
+) -> None:
+    """Resolve grounding redirects, strip generic index URLs, and match grounding sources."""
     normalized_portal = portal_url.rstrip("/").lower()
+    resolved_sources: list[tuple[str, str]] = []
+    if grounding_sources:
+        for src in grounding_sources:
+            if not src.uri:
+                continue
+            dest = _resolve_grounding_redirect(src.uri)
+            if dest.rstrip("/").lower() != normalized_portal:
+                resolved_sources.append((src.title.lower(), dest))
+
     for job in result.jobs:
-        if not job.job_url:
-            continue
-        resolved = _resolve_grounding_redirect(job.job_url)
-        if resolved.rstrip("/").lower() == normalized_portal:
-            job.job_url = ""
-        else:
-            job.job_url = resolved
+        if job.job_url:
+            resolved = _resolve_grounding_redirect(job.job_url)
+            job.job_url = "" if resolved.rstrip("/").lower() == normalized_portal else resolved
+
+        if not job.job_url and resolved_sources:
+            title_words = {w for w in re.findall(r"[a-z0-9]+", job.title.lower()) if len(w) > 2}
+            best_url = ""
+            best_score = 0
+            for src_title, src_url in resolved_sources:
+                url_words = set(re.findall(r"[a-z0-9]+", src_url.lower()))
+                src_words = set(re.findall(r"[a-z0-9]+", src_title)) | url_words
+                score = len(title_words & src_words)
+                if score > best_score:
+                    best_score = score
+                    best_url = src_url
+            if best_score >= 2:
+                job.job_url = best_url
 
 
 def evaluate_company(
@@ -256,7 +279,7 @@ def evaluate_company(
         )
         retrieved_urls, search_queries, sources = extract_grounding_info(response)
         result = parse_evaluation_response(response, company)
-        _clean_job_urls(result, str(company.portal_url))
+        _clean_job_urls(result, str(company.portal_url), grounding_sources=sources)
         return CompanyRunReport(
             company=company.name,
             portal_url=str(company.portal_url),
