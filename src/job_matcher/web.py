@@ -5,7 +5,6 @@ from __future__ import annotations
 import os
 from pathlib import Path
 from typing import Any, Optional
-from urllib.parse import quote_plus
 
 from fastapi import APIRouter, HTTPException, Query
 from fastapi.responses import HTMLResponse
@@ -101,7 +100,9 @@ def build_a2ui_messages(
             card_children.append(f"{prefix}-gaps")
         card_children.append(f"{prefix}-actions")
 
-        action_ids = [f"{prefix}-prepare-btn", f"{prefix}-apply-btn", f"{prefix}-open-btn"]
+        action_ids = [f"{prefix}-prepare-btn", f"{prefix}-apply-btn"]
+        if job.job_url:
+            action_ids.append(f"{prefix}-open-btn")
 
         components.extend(
             [
@@ -264,36 +265,27 @@ def build_a2ui_messages(
             ]
         )
 
-        effective_url = job.job_url or (
-            f"https://www.google.com/search?q={quote_plus(f'{job.company} {job.title} careers apply')}"
-        )
-        open_label = "Open Posting ↗" if job.job_url else "Find Posting ↗"
-        open_ctx = [
-            {"key": "company", "value": {"literalString": job.company}},
-            {"key": "title", "value": {"literalString": job.title}},
-            {"key": "url", "value": {"literalString": effective_url}},
-            {"key": "summary", "value": {"literalString": job.summary}},
-        ]
-        components.extend(
-            [
-                {
-                    "id": f"{prefix}-open-btn",
-                    "component": {
-                        "Button": {
-                            "child": f"{prefix}-open-label",
-                            "primary": True,
-                            "action": {"name": "open_url", "context": open_ctx},
-                        }
+        if job.job_url:
+            components.extend(
+                [
+                    {
+                        "id": f"{prefix}-open-btn",
+                        "component": {
+                            "Button": {
+                                "child": f"{prefix}-open-label",
+                                "primary": True,
+                                "action": {"name": "open_url", "context": job_ctx},
+                            }
+                        },
                     },
-                },
-                {
-                    "id": f"{prefix}-open-label",
-                    "component": {
-                        "Text": {"text": {"literalString": open_label}, "usageHint": "body"}
+                    {
+                        "id": f"{prefix}-open-label",
+                        "component": {
+                            "Text": {"text": {"literalString": "Open Posting ↗"}, "usageHint": "body"}
+                        },
                     },
-                },
-            ]
-        )
+                ]
+            )
 
     components.insert(
         0,

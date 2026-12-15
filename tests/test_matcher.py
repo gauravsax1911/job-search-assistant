@@ -263,5 +263,5 @@ def test_clean_job_urls_strips_generic_portal_and_resolves_redirect(monkeypatch)
         lambda u: "https://boards.greenhouse.io/flipkart/jobs/12345" if "vertexaisearch" in u else u,
     )
     _clean_job_urls(result, "https://www.flipkartcareers.com/")
-    assert result.jobs[0].job_url == ""
+    assert result.jobs[0].job_url == "https://www.flipkartcareers.com/"
     assert result.jobs[1].job_url == "https://boards.greenhouse.io/flipkart/jobs/12345"

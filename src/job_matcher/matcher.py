@@ -30,9 +30,8 @@ SYSTEM_INSTRUCTION = (
     "and use the Web Search tool to find the latest open roles, direct individual job posting URLs "
     "(including the specific job ID or slug on the company site or ATS like Greenhouse, Lever, "
     "SmartRecruiters, Workday, Ashby, etc.), and salary/compensation ranges. "
-    "Never fabricate job postings or URLs. Never put a generic careers homepage (like /careers or /jobs/) "
-    "or a vertexaisearch redirect URL in job_url—if you cannot find the exact posting URL with a job ID/slug, "
-    "leave job_url as an empty string. "
+    "Never fabricate job postings or URLs. Always populate job_url with the most specific "
+    "direct job posting URL found in your search or URL context results (or the company's ATS/careers URL if no deeper link exists). "
     "If a salary is not explicitly listed on a posting, mark listed_salary clearly as "
     "'Not listed' (or provide a clearly labeled market estimate) and set salary_match='unknown'. "
     "Be realistic and strict when scoring overall_rating from 1 to 10."
@@ -223,12 +222,26 @@ def _resolve_grounding_redirect(url: str) -> str:
         return cleaned
 
 
+_ATS_DOMAINS = (
+    "smartrecruiters.com",
+    "greenhouse.io",
+    "lever.co",
+    "myworkdayjobs.com",
+    "ashbyhq.com",
+    "oraclecloud.com",
+    "icims.com",
+    "amazon.jobs",
+    "metacareers.com",
+    "google.com/about/careers",
+)
+
+
 def _clean_job_urls(
     result: CompanySearchResult,
     portal_url: str,
     grounding_sources: Optional[list[WebSourceInfo]] = None,
 ) -> None:
-    """Resolve grounding redirects, strip generic index URLs, and match grounding sources."""
+    """Resolve grounding redirects, match ATS grounding sources, or fall back to portal_url."""
     normalized_portal = portal_url.rstrip("/").lower()
     resolved_sources: list[tuple[str, str]] = []
     if grounding_sources:
@@ -249,14 +262,21 @@ def _clean_job_urls(
             best_url = ""
             best_score = 0
             for src_title, src_url in resolved_sources:
-                url_words = set(re.findall(r"[a-z0-9]+", src_url.lower()))
-                src_words = set(re.findall(r"[a-z0-9]+", src_title)) | url_words
+                url_lower = src_url.lower()
+                src_words = set(re.findall(r"[a-z0-9]+", src_title)) | set(
+                    re.findall(r"[a-z0-9]+", url_lower)
+                )
                 score = len(title_words & src_words)
+                if any(dom in url_lower for dom in _ATS_DOMAINS):
+                    score += 1
                 if score > best_score:
                     best_score = score
                     best_url = src_url
-            if best_score >= 2:
+            if best_score >= 1:
                 job.job_url = best_url
+
+        if not job.job_url:
+            job.job_url = portal_url
 
 
 def evaluate_company(
