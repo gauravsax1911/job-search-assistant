@@ -13,6 +13,7 @@ from rich.panel import Panel
 from job_matcher.agent import JobSearchAgent
 from job_matcher.config import filter_companies, load_companies
 from job_matcher.reporter import print_console_report, save_reports
+from job_matcher.tracker import DEFAULT_APPLIED_PATH, AppliedJobsTracker
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -96,6 +97,17 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Validate configs, print tool setup and generated prompts without calling Gemini.",
     )
+    parser.add_argument(
+        "--applied-file",
+        type=Path,
+        default=DEFAULT_APPLIED_PATH,
+        help="Path to applied jobs JSON tracker (default: data/applied_jobs.json).",
+    )
+    parser.add_argument(
+        "--include-applied",
+        action="store_true",
+        help="Include jobs already marked as applied instead of skipping them.",
+    )
     return parser
 
 
@@ -166,6 +178,11 @@ def main(argv: Optional[list[str]] = None) -> int:
             custom_prompt=custom_prompt,
             max_workers=args.max_workers,
         )
+        if not args.include_applied:
+            tracker = AppliedJobsTracker(args.applied_file)
+            skipped = tracker.filter_report(report)
+            if skipped:
+                console.print(f"[dim]Skipped {skipped} already-applied job(s).[/dim]")
         print_console_report(report, min_rating=args.min_rating, console=console)
         json_path, md_path = save_reports(
             report, output_dir=args.output_dir, min_rating=args.min_rating
