@@ -51,6 +51,8 @@ class CompanyPortal(BaseModel):
     portal_url: HttpUrl
     enabled: bool = Field(default=True)
     notes: str = Field(default="")
+    ats_provider: Optional[Literal["greenhouse", "lever", "smartrecruiters", "ashby"]] = None
+    ats_board: Optional[str] = None
 
 
 class CompaniesConfig(BaseModel):

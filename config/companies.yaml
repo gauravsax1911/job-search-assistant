@@ -5,6 +5,8 @@ companies:
   - name: "Razorpay"
     portal_url: "https://razorpay.com/jobs/"
     enabled: true
+    ats_provider: "greenhouse"
+    ats_board: "razorpaysoftwareprivatelimited"
     notes: "Bengaluru / India — payments, fintech platform, backend & AI engineering."
 
   - name: "Flipkart"
@@ -25,6 +27,8 @@ companies:
   - name: "PhonePe"
     portal_url: "https://www.phonepe.com/careers/"
     enabled: true
+    ats_provider: "smartrecruiters"
+    ats_board: "PhonePe"
     notes: "Bengaluru / Pune / India — high-scale fintech & platform engineering."
 
   - name: "CRED"
@@ -45,6 +49,8 @@ companies:
   - name: "Freshworks"
     portal_url: "https://www.freshworks.com/company/careers/"
     enabled: true
+    ats_provider: "smartrecruiters"
+    ats_board: "Freshworks"
     notes: "Chennai / Bengaluru / Hyderabad — enterprise SaaS & AI engineering."
 
   - name: "Postman"
@@ -75,6 +81,8 @@ companies:
   - name: "Stripe"
     portal_url: "https://stripe.com/jobs/search"
     enabled: true
+    ats_provider: "greenhouse"
+    ats_board: "stripe"
     notes: "Bengaluru / Remote — payments infrastructure, backend & APIs."
 
   - name: "Atlassian"

@@ -12,6 +12,7 @@ import httpx
 from google import genai
 from google.genai import errors, types
 
+from job_matcher.ats_fetcher import ATSJob, fetch_ats_jobs
 from job_matcher.client import build_tools
 from job_matcher.models import (
     AppSettings,
@@ -70,6 +71,7 @@ def build_company_prompt(
     company: CompanyPortal,
     profile: CandidateProfile,
     custom_prompt: Optional[str] = None,
+    ats_jobs: Optional[list[ATSJob]] = None,
 ) -> str:
     """Build the evaluation prompt for a single company and its job portal."""
     task_prompt = (custom_prompt or profile.prompt_template).strip()
@@ -107,14 +109,36 @@ def build_company_prompt(
             "### Your Task",
             task_prompt,
             "",
-            "Instructions:",
-            f"1. Inspect {company.portal_url} with the URL Context tool.",
-            f"2. Use Web Search (e.g. searching '{company.name} <role> careers' or ATS boards like Greenhouse, Lever, SmartRecruiters, Workday, Ashby) to find the exact individual job posting URLs with job IDs/slugs.",
-            f"3. Select up to {profile.max_jobs_per_company} of the most relevant, currently open roles.",
-            "4. Put ONLY the direct individual job posting URL (never the generic careers index page) in job_url; leave job_url empty if no direct posting URL is found.",
-            "5. Evaluate each role against salary expectations, skills, location/remote fit, and dealbreakers, assigning overall_rating (1-10).",
         ]
     )
+
+    if ats_jobs:
+        sections.append("### Verified Active Jobs from Company ATS (Preserve Exact job_url & posted_date)")
+        for idx, job in enumerate(ats_jobs, start=1):
+            dept = f" | Dept: {job.department}" if job.department else ""
+            sections.append(
+                f"{idx}. {job.title} | Location: {job.location} | Posted: {job.posted_date}{dept} | URL: {job.job_url}"
+            )
+        sections.extend(
+            [
+                "",
+                "Instructions:",
+                f"1. Select up to {profile.max_jobs_per_company} of the most relevant roles from the Verified Active Jobs list above.",
+                "2. Copy each selected role's exact job_url and posted_date verbatim without modifying them.",
+                "3. Evaluate each role against salary expectations, skills, location/remote fit, and dealbreakers, assigning overall_rating (1-10).",
+            ]
+        )
+    else:
+        sections.extend(
+            [
+                "Instructions:",
+                f"1. Inspect {company.portal_url} with the URL Context tool.",
+                f"2. Use Web Search (e.g. searching '{company.name} <role> careers' or ATS boards like Greenhouse, Lever, SmartRecruiters, Workday, Ashby) to find the exact individual job posting URLs with job IDs/slugs.",
+                f"3. Select up to {profile.max_jobs_per_company} of the most relevant, currently open roles.",
+                "4. Put ONLY the direct individual job posting URL (never the generic careers index page) in job_url; leave job_url empty if no direct posting URL is found.",
+                "5. Evaluate each role against salary expectations, skills, location/remote fit, and dealbreakers, assigning overall_rating (1-10).",
+            ]
+        )
     return "\n".join(sections)
 
 
@@ -286,9 +310,15 @@ def evaluate_company(
     company: CompanyPortal,
     custom_prompt: Optional[str] = None,
 ) -> CompanyRunReport:
-    """Query Gemini with UrlContext + EnterpriseWebSearch for one company and parse results."""
-    tools = build_tools(settings)
-    prompt = build_company_prompt(company, profile, custom_prompt=custom_prompt)
+    """Query Gemini with ATS pre-fetch (or UrlContext + WebSearch fallback) for one company."""
+    ats_jobs = fetch_ats_jobs(company) if (company.ats_provider and company.ats_board) else []
+    tools = [] if ats_jobs else build_tools(settings)
+    prompt = build_company_prompt(
+        company,
+        profile,
+        custom_prompt=custom_prompt,
+        ats_jobs=ats_jobs or None,
+    )
 
     try:
         response = _call_model_with_fallback(
@@ -330,7 +360,7 @@ def _call_model_with_fallback(
         config = types.GenerateContentConfig(
             system_instruction=SYSTEM_INSTRUCTION,
             temperature=settings.temperature,
-            tools=tools,
+            tools=tools or None,
             response_mime_type="application/json",
             response_schema=CompanySearchResult,
         )
@@ -348,7 +378,7 @@ def _call_model_with_fallback(
     fallback_config = types.GenerateContentConfig(
         system_instruction=SYSTEM_INSTRUCTION,
         temperature=settings.temperature,
-        tools=tools,
+        tools=tools or None,
     )
     return client.models.generate_content(
         model=settings.model,
